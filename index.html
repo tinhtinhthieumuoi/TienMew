@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>World Cats Sanctuary — Thư Viện Mèo Thật & Sakura</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Thiết lập font và biến giao diện (Themes) */
+    :root {
+      --bg-primary: #0b0f19;
+      --bg-secondary: #131a2a;
+      --bg-card: rgba(20, 27, 45, 0.78);
+      --text-primary: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: rgba(255, 255, 255, 0.12);
+      --accent: #f472b6;
+      --accent-2: #a855f7;
+      --glow: rgba(244, 114, 182, 0.28);
+      --bg-gradient: radial-gradient(circle at 15% 15%, rgba(244, 114, 182, 0.16), transparent 45%),
+                     radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.16), transparent 45%),
+                     linear-gradient(160deg, #090d16 0%, #111827 55%, #0d1322 100%);
+    }
+
+    [data-theme="light"] {
+      --bg-primary: #fdf7fa;
+      --bg-secondary: #ffffff;
+      --bg-card: rgba(255, 255, 255, 0.86);
+      --text-primary: #1e293b;
+      --text-muted: #64748b;
+      --border-color: rgba(15, 23, 42, 0.1);
+      --accent: #ec4899;
+      --accent-2: #8b5cf6;
+      --glow: rgba(236, 72, 153, 0.2);
+      --bg-gradient: radial-gradient(circle at 15% 15%, rgba(244, 114, 182, 0.22), transparent 45%),
+                     radial-gradient(circle at 85% 20%, rgba(196, 181, 253, 0.25), transparent 45%),
+                     linear-gradient(160deg, #fff5f8 0%, #fdf2f8 55%, #f5f3ff 100%);
+    }
+
+    [data-theme="galaxy"] {
+      --bg-primary: #060414;
+      --bg-secondary: #120b2e;
+      --bg-card: rgba(22, 13, 54, 0.78);
+      --text-primary: #f3e8ff;
+      --text-muted: #c4b5fd;
+      --border-color: rgba(192, 132, 252, 0.24);
+      --accent: #c084fc;
+      --accent-2: #38bdf8;
+      --glow: rgba(192, 132, 252, 0.34);
+      --bg-gradient: radial-gradient(circle at 20% 20%, rgba(139, 92, 246, 0.35), transparent 45%),
+                     radial-gradient(circle at 80% 30%, rgba(56, 189, 248, 0.25), transparent 45%),
+                     radial-gradient(circle at 50% 85%, rgba(236, 72, 153, 0.22), transparent 50%),
+                     linear-gradient(160deg, #050311 0%, #0e0726 55%, #071329 100%);
+    }
+
+    [data-theme="sunset"] {
+      --bg-primary: #1f0d16;
+      --bg-secondary: #2f1422;
+      --bg-card: rgba(52, 22, 36, 0.78);
+      --text-primary: #fff1f2;
+      --text-muted: #fda4af;
+      --border-color: rgba(251, 113, 133, 0.25);
+      --accent: #fb7185;
+      --accent-2: #fbbf24;
+      --glow: rgba(251, 113, 133, 0.32);
+      --bg-gradient: radial-gradient(circle at 18% 18%, rgba(251, 113, 133, 0.32), transparent 45%),
+                     radial-gradient(circle at 82% 22%, rgba(251, 191, 36, 0.24), transparent 45%),
+                     linear-gradient(160deg, #1a0a12 0%, #381424 55%, #2b1329 100%);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.45s ease, color 0.35s ease;
+    }
+
+    .glass-panel {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+      box-shadow: 0 12px 36px -12px rgba(0, 0, 0, 0.35);
+    }
+
+    .accent-btn {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #ffffff;
+      box-shadow: 0 8px 22px -6px var(--glow);
+      transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .accent-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.07);
+    }
+
+    .accent-btn:active {
+      transform: translateY(0);
+    }
+
+    /* Hiệu ứng cánh hoa Sakura rơi toàn màn hình */
+    #sakura-global-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 30;
+      overflow: hidden;
+    }
+
+    .sakura-petal {
+      position: absolute;
+      top: -12%;
+      border-radius: 100% 0 100% 100%;
+      opacity: 0.9;
+      animation: sakuraFall linear infinite;
+      will-change: transform;
+    }
+
+    @keyframes sakuraFall {
+      0% {
+        transform: translate3d(0, -10vh, 0) rotate(0deg) scale(1);
+        opacity: 0;
+      }
+      12% {
+        opacity: 0.95;
+      }
+      50% {
+        transform: translate3d(var(--sway, 45px), 52vh, 0) rotate(220deg) scale(0.95);
+      }
+      88% {
+        opacity: 0.9;
+      }
+      100% {
+        transform: translate3d(calc(var(--sway, 45px) * -0.4), 108vh, 0) rotate(440deg) scale(0.85);
+        opacity: 0;
+      }
+    }
+
+    /* Cánh hoa Sakura động bên trong Menu & Màn hình Đăng nhập */
+    .sakura-mini-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .mini-petal {
+      position: absolute;
+      top: -20px;
+      border-radius: 100% 0 100% 100%;
+      opacity: 0.75;
+      animation: miniPetalFall var(--dur, 7s) linear infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    @keyframes miniPetalFall {
+      0% {
+        transform: translate3d(0, -16px, 0) rotate(0deg);
+        opacity: 0;
+      }
+      20% {
+        opacity: 0.85;
+      }
+      100% {
+        transform: translate3d(var(--drift, 32px), var(--fall-dist, 260px), 0) rotate(320deg);
+        opacity: 0;
+      }
+    }
+
+    /* Hiệu ứng mèo thật đi qua lại ở đáy màn hình (Trang chủ & Đăng nhập) */
+    .roaming-cats-track {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 82px;
+      pointer-events: none;
+      z-index: 45;
+      overflow: hidden;
+    }
+
+    .roaming-cat {
+      position: absolute;
+      bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px 4px 4px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      animation: catWalkAcross var(--walk-duration, 26s) linear infinite;
+      animation-delay: var(--walk-delay, 0s);
+      will-change: transform;
+    }
+
+    .roaming-cat.reverse {
+      animation-name: catWalkReverse;
+    }
+
+    .roaming-cat-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      object-fit: cover;
+      border: 2px solid var(--accent);
+      animation: catBob 0.55s ease-in-out infinite alternate;
+    }
+
+    .roaming-cat-label {
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      color: var(--text-primary);
+      padding-right: 4px;
+    }
+
+    @keyframes catBob {
+      0% { transform: translateY(0px) rotate(-2deg); }
+      100% { transform: translateY(-4px) rotate(2deg); }
+    }
+
+    @keyframes catWalkAcross {
+      0% {
+        transform: translateX(-180px) scaleX(1);
+      }
+      49.9% {
+        transform: translateX(calc(100vw + 80px)) scaleX(1);
+      }
+      50% {
+        transform: translateX(calc(100vw + 80px)) scaleX(-1);
+      }
+      99.9% {
+        transform: translateX(-180px) scaleX(-1);
+      }
+      100% {
+        transform: translateX(-180px) scaleX(1);
+      }
+    }
+
+    @keyframes catWalkReverse {
+      0% {
+        transform: translateX(calc(100vw + 80px)) scaleX(-1);
+      }
+      49.9% {
+        transform: translateX(-180px) scaleX(-1);
+      }
+      50% {
+        transform: translateX(-180px) scaleX(1);
+      }
+      99.9% {
+        transform: translateX(calc(100vw + 80px)) scaleX(1);
+      }
+      100% {
+        transform: translateX(calc(100vw + 80px)) scaleX(-1);
+      }
+    }
+
+    /* Giữ chữ nhãn mèo luôn đọc được khi đảo chiều */
+    .roaming-cat .roaming-cat-label {
+      display: inline-block;
+    }
+
+    .cat-card {
+      transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+    }
+
+    .cat-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--accent);
+      box-shadow: 0 18px 36px -14px var(--glow);
+    }
+
+    .cat-img-wrap {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      background: rgba(15, 23, 42, 0.35);
+    }
+
+    .cat-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease, opacity 0.35s ease;
+    }
+
+    .cat-card:hover .cat-img-wrap img {
+      transform: scale(1.06);
+    }
+
+    /* Thanh cuộn tinh tế */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body data-theme="dark">
+  <!-- Lớp hoa sakura rơi đa màu sắc toàn màn hình -->
+  <div id="sakura-global-layer" aria-hidden="true"></div>
+
+  <!-- Dải mèo thật đi qua lại ở đáy màn hình (hiển thị cả ở trang chủ & trang đăng nhập) -->
+  <div id="roaming-cats-track" class="roaming-cats-track" aria-hidden="true"></div>
+
+  <!-- Toast thông báo -->
+  <div id="toast-container" class="fixed top-5 right-5 z-[90] flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- ==================== MÀN HÌNH ĐĂNG NHẬP / ĐĂNG KÝ ==================== -->
+  <section id="auth-screen" class="relative min-h-screen flex items-center justify-center p-4 sm:p-6 pb-24 z-20">
+    <div class="glass-panel relative w-full max-w-md rounded-3xl p-6 sm:p-8 overflow-hidden">
+      <!-- Hiệu ứng hoa sakura động ngay trên màn hình đăng nhập/đăng ký -->
+      <div id="auth-sakura-layer" class="sakura-mini-layer" style="--fall-dist: 520px;"></div>
+
+      <div class="relative z-10">
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl flex items-center justify-center text-2xl accent-btn">
+              🐱
+            </div>
+            <div>
+              <h1 class="text-xl font-extrabold tracking-tight">World Cats Sanctuary</h1>
+              <p class="text-xs" style="color: var(--text-muted);">Thư viện ảnh mèo thật &amp; Sakura</p>
+            </div>
+          </div>
+
+          <select id="auth-theme-select" aria-label="Chọn giao diện"
+            class="text-xs rounded-xl px-2.5 py-1.5 border outline-none cursor-pointer"
+            style="background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-primary);">
+            <option value="dark">🌙 Tối</option>
+            <option value="light">☀️ Sáng</option>
+            <option value="galaxy">🌌 Galaxy</option>
+            <option value="sunset">🌸 Hoàng hôn</option>
+          </select>
+        </div>
+
+        <!-- Tabs Đăng nhập / Đăng ký -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl mb-6" style="background: rgba(148, 163, 184, 0.14);">
+          <button id="tab-login" type="button" class="py-2 rounded-xl text-sm font-semibold transition accent-btn">
+            Đăng nhập
+          </button>
+          <button id="tab-register" type="button" class="py-2 rounded-xl text-sm font-semibold transition" style="color: var(--text-muted);">
+            Đăng ký
+          </button>
+        </div>
+
+        <!-- Form Đăng nhập -->
+        <form id="login-form" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-muted);">Tên đăng nhập</label>
+            <input id="login-username" type="text" required placeholder="vd: meo_sakura"
+              class="w-full px-4 py-2.5 rounded-xl border text-sm outline-none focus:ring-2"
+              style="background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-primary);" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-muted);">Mật khẩu</label>
+            <input id="login-password" type="password" required placeholder="••••••••"
+              class="w-full px-4 py-2.5 rounded-xl border text-sm outline-none focus:ring-2"
+              style="background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-primary);" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl font-semibold text-sm accent-btn cursor-pointer">
+            Vào Sanctuary
+          </button>
+        </form>
+
+        <!-- Form Đăng ký -->
+        <form id="register-form" class="space-y-4 hidden">
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-muted);">Tên hiển thị</label>
+            <input id="reg-fullname" type="text" required placeholder="vd: Minh Anh"
+              class="w-full px-4 py-2.5 rounded-xl border text-sm outline-none"
+              style="background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-primary);" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-muted);">Tên đăng nhập</label>
+            <input id="reg-username" type="text" required placeholder="vd: minhanh_cat"
+              class="w-full px-4 py-2.5 rounded-xl border text-sm outline-none"
+              style="background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-primary);" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-muted);">Mật khẩu</label>
+            <input id="reg-password" type="password" required minlength="4" placeholder="Ít nhất 4 ký tự"
+              class="w-full px-4 py-2.5 rounded-xl border text-sm outline-none"
+              style="background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-primary);" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-muted);">Giao diện mặc định</label>
+            <select id="reg-theme"
+              class="w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none"
+              style="background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-primary);">
+              <option value="dark">🌙 Tối</option>
+              <option value="light">☀️ Sáng</option>
+              <option value="galaxy">🌌 Thiên hà Galaxy</option>
+              <option value="sunset">🌸 Hoàng hôn Sakura</option>
+            </select>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl font-semibold text-sm accent-btn cursor-pointer">
+            Tạo tài khoản mới
+          </button>
+        </form>
+
+        <div id="auth-error" class="mt-3 text-xs font-medium text-rose-400 hidden"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== ỨNG DỤNG CHÍNH (SAU KHI ĐĂNG NHẬP) ==================== -->
+  <div id="app-shell" class="hidden min-h-screen pb-28 relative z-20">
+    <!-- Top Bar cho Mobile -->
+    <header class="sticky top-0 z-30 glass-panel border-b px-4 py-3 flex items-center justify-between lg:hidden">
+      <div class="flex items-center gap-2.5">
+        <span class="text-xl">🐱</span>
+        <span class="font-bold text-sm">World Cats Sanctuary</span>
+      </div>
+      <button id="open-menu-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold accent-btn">
+        ☰ Menu
+      </button>
+    </header>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 flex flex-col lg:flex-row gap-6">
+      <!-- Menu điều hướng bên trái (có hiệu ứng hoa sakura động bên trong) -->
+      <aside id="sidebar-menu"
+        class="fixed lg:sticky top-0 lg:top-6 left-0 h-screen lg:h-[calc(100vh-5.5rem)] w-72 shrink-0 glass-panel rounded-none lg:rounded-3xl p-5 flex flex-col justify-between overflow-hidden z-50 -translate-x-full lg:translate-x-0 transition-transform duration-300">
+        <!-- Hiệu ứng hoa sakura động bên trong menu -->
+        <div id="menu-sakura-layer" class="sakura-mini-layer" style="--fall-dist: 760px;"></div>
+
+        <div class="relative z-10 space-y-5 overflow-y-auto pr-1">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-2xl flex items-center justify-center text-xl accent-btn">🐱</div>
+              <div>
+                <div class="font-extrabold text-sm leading-tight">World Cats</div>
+                <div class="text-[11px]" style="color: var(--text-muted);">Sanctuary</div>
+              </div>
+            </div>
+            <button id="close-menu-btn" type="button" class="lg:hidden px-2.5 py-1 rounded-lg text-xs border" style="border-color: var(--border-color);">✕</button>
+          </div>
+
+          <!-- Thông tin tài khoản -->
+          <div class="p-3.5 rounded-2xl border" style="background: rgba(148,163,184,0.08); border-color: var(--border-color);">
+            <div class="text-[11px]" style="color: var(--text-muted);">Đang đăng nhập</div>
+            <div id="user-display-name" class="font-bold text-sm truncate">Người dùng</div>
+            <div id="user-handle" class="text-xs truncate" style="color: var(--accent);">@username</div>
+          </div>
+
+          <!-- Điều hướng -->
+          <nav class="space-y-1.5">
+            <button data-nav="gallery" type="button" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 accent-btn">
+              <span>🌍</span> <span>Thư viện mèo thế giới</span>
+            </button>
+            <button data-nav="create" type="button" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 hover:bg-white/10 transition">
+              <span>➕</span> <span>Tạo thêm khung mèo</span>
+            </button>
+            <button data-nav="effects" type="button" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 hover:bg-white/10 transition">
+              <span>🌸</span> <span>Sakura &amp; Giao diện</span>
+            </button>
+          </nav>
+
+          <!-- Chuyển đổi giao diện (lưu theo tài khoản) -->
+          <div class="space-y-2 pt-2 border-t" style="border-color: var(--border-color);">
+            <div class="text-xs font-semibold" style="color: var(--text-muted);">Giao diện tài khoản</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button data-theme-choice="dark" type="button" class="theme-choice-btn px-2.5 py-2 rounded-xl text-xs font-medium border transition">🌙 Tối</button>
+              <button data-theme-choice="light" type="button" class="theme-choice-btn px-2.5 py-2 rounded-xl text-xs font-medium border transition">☀️ Sáng</button>
+              <button data-theme-choice="galaxy" type="button" class="theme-choice-btn px-2.5 py-2 rounded-xl text-xs font-medium border transition">🌌 Galaxy</button>
+              <button data-theme-choice="sunset" type="button" class="theme-choice-btn px-2.5 py-2 rounded-xl text-xs font-medium border transition">🌸 Hoàng hôn</button>
+            </div>
+          </div>
+
+          <!-- Điều khiển hoa Sakura đa màu sắc -->
+          <div class="space-y-2.5 pt-2 border-t" style="border-color: var(--border-color);">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold" style="color: var(--text-muted);">Hoa Sakura rơi</span>
+              <button id="toggle-sakura-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold accent-btn">Đang bật</button>
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] mb-1" style="color: var(--text-muted);">
+                <span>Mật độ cánh hoa</span>
+                <span id="sakura-density-val">36</span>
+              </div>
+              <input id="sakura-density-range" type="range" min="0" max="90" value="36" class="w-full accent-pink-400 cursor-pointer" />
+            </div>
+          </div>
+        </div>
+
+        <div class="relative z-10 pt-3 border-t" style="border-color: var(--border-color);">
+          <button id="logout-btn" type="button" class="w-full py-2.5 rounded-xl text-xs font-semibold border hover:bg-rose-500/20 transition cursor-pointer" style="border-color: var(--border-color);">
+            Đăng xuất
+          </button>
+        </div>
+      </aside>
+
+      <!-- Overlay mobile menu -->
+      <div id="menu-backdrop" class="fixed inset-0 bg-black/50 z-40 hidden lg:hidden"></div>
+
+      <!-- Nội dung chính -->
+      <main class="flex-1 min-w-0 space-y-6">
+        <!-- Header khu vực -->
+        <div class="glass-panel rounded-3xl p-5 sm:p-7 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold mb-2" style="background: rgba(244,114,182,0.16); color: var(--accent);">
+              <span>📸</span> <span>100% Ảnh mèo chụp đời thực (TheCatAPI)</span>
+            </div>
+            <h2 id="page-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight">Thư viện mèo trên thế giới</h2>
+            <p id="page-subtitle" class="text-sm mt-1" style="color: var(--text-muted);">
+              Khám phá các giống mèo nổi tiếng, đổi ảnh từng thẻ hoặc làm mới toàn bộ thư viện.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button id="refresh-all-cats-btn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold accent-btn cursor-pointer flex items-center gap-2">
+              <span>🔄</span> <span>Đổi toàn bộ ảnh</span>
+            </button>
+            <button id="quick-create-btn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold border cursor-pointer transition hover:bg-white/10" style="border-color: var(--border-color);">
+              + Tạo khung mèo
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 1: THƯ VIỆN MÈO -->
+        <section id="view-gallery" class="space-y-5">
+          <!-- Thanh tìm kiếm & lọc -->
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input id="search-cat-input" type="text" placeholder="Tìm giống mèo (Ba Tư, Bengal, Ragdoll, Sphynx...)"
+              class="flex-1 px-4 py-2.5 rounded-2xl border text-sm outline-none glass-panel"
+              style="color: var(--text-primary);" />
+            <select id="filter-origin-select"
+              class="px-4 py-2.5 rounded-2xl border text-sm outline-none glass-panel cursor-pointer"
+              style="color: var(--text-primary);">
+              <option value="all">Tất cả khu vực</option>
+              <option value="Châu Âu">Châu Âu</option>
+              <option value="Châu Á">Châu Á</option>
+              <option value="Bắc Mỹ">Bắc Mỹ</option>
+              <option value="Tùy chỉnh">Khung tự tạo</option>
+            </select>
+          </div>
+
+          <!-- Lưới thẻ mèo -->
+          <div id="cats-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+        </section>
+
+        <!-- TAB 2: TẠO THÊM KHUNG MÈO -->
+        <section id="view-create" class="hidden">
+          <div class="glass-panel rounded-3xl p-6 sm:p-8 max-w-2xl">
+            <h3 class="text-xl font-bold mb-1">Tạo thêm khung mèo mới</h3>
+            <p class="text-sm mb-6" style="color: var(--text-muted);">
+              Thêm giống mèo hoặc khoảnh khắc mèo thật của riêng bạn vào thư viện (tự động lưu theo tài khoản).
+            </p>
+
+            <form id="create-cat-form" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-muted);">Tên giống mèo *</label>
+                  <input id="new-cat-name" type="text" required placeholder="vd: Mèo Nga mắt xanh"
+                    class="w-full px-4 py-2.5 rounded-xl border text-sm outline-none"
+                    style="background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-primary);" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-muted);">Nguồn gốc / Khu vực</label>
+                  <select id="new-cat-origin"
+                    class="w-full px-4 py-2.5 rounded-xl border text-sm outline-none"
+                    style="background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-primary);">
+                    <option value="Tùy chỉnh">Tùy chỉnh</option>
+                    <option value="Châu Âu">Châu Âu</option>
+                    <option value="Châu Á">Châu Á</option>
+                    <option value="Bắc Mỹ">Bắc Mỹ</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-muted);">Mô tả ngắn *</label>
+                <textarea id="new-cat-desc" rows="3" required placeholder="Đặc điểm bộ lông, tính cách, thói quen..."
+                  class="w-full px-4 py-2.5 rounded-xl border text-sm outline-none"
+                  style="background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-primary);"></textarea>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-muted);">URL ảnh mèo thật (hoặc bấm lấy ảnh ngẫu nhiên từ TheCatAPI)</label>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <input id="new-cat-url" type="url" placeholder="https://cdn2.thecatapi.com/images/..."
+                    class="flex-1 px-4 py-2.5 rounded-xl border text-sm outline-none"
+                    style="background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-primary);" />
+                  <button id="fetch-random-for-form-btn" type="button" class="px-4 py-2.5 rounded-xl text-xs font-semibold border cursor-pointer shrink-0" style="border-color: var(--border-color);">
+                    🎲 Ảnh thật ngẫu nhiên
+                  </button>
+                </div>
+              </div>
+
+              <div class="pt-2 flex items-center gap-3">
+                <button type="submit" class="px-6 py-3 rounded-xl text-sm font-semibold accent-btn cursor-pointer">
+                  Lưu khung mèo vào thư viện
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- TAB 3: SAKURA & GIAO DIỆN -->
+        <section id="view-effects" class="hidden">
+          <div class="glass-panel rounded-3xl p-6 sm:p-8 max-w-2xl space-y-5">
+            <h3 class="text-xl font-bold">Tùy chỉnh Sakura &amp; Giao diện</h3>
+            <p class="text-sm" style="color: var(--text-muted);">
+              Hiệu ứng cánh hoa sakura đa màu sắc (hồng phấn, hồng đào, trắng kem, tím nhạt, vàng nhạt) và giao diện được lưu riêng cho tài khoản của bạn.
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <span class="px-3 py-1.5 rounded-full text-xs font-semibold bg-pink-200/20 text-pink-300 border border-pink-300/30">🌸 Hồng phấn</span>
+              <span class="px-3 py-1.5 rounded-full text-xs font-semibold bg-rose-200/20 text-rose-300 border border-rose-300/30">🌷 Hồng đào</span>
+              <span class="px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50/20 text-amber-100 border border-amber-100/30">🤍 Trắng kem</span>
+              <span class="px-3 py-1.5 rounded-full text-xs font-semibold bg-purple-200/20 text-purple-300 border border-purple-300/30">💜 Tím nhạt</span>
+              <span class="px-3 py-1.5 rounded-full text-xs font-semibold bg-yellow-200/20 text-yellow-200 border border-yellow-200/30">✨ Vàng nhạt</span>
+            </div>
+            <div class="pt-2">
+              <button id="burst-sakura-btn" type="button" class="px-5 py-2.5 rounded-xl text-sm font-semibold accent-btn cursor-pointer">
+                🎊 Tung thêm cánh hoa Sakura
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // ==================== DỮ LIỆU MẶC ĐỊNH & FALLBACK ẢNH MÈO THẬT ====================
+    const FALLBACK_REAL_CAT_PHOTOS = [
+      'https://cdn2.thecatapi.com/images/0XYvRd7oD.jpg',
+      'https://cdn2.thecatapi.com/images/MTYabalWU.jpg',
+      'https://cdn2.thecatapi.com/images/ai6Jps4sx.jpg',
+      'https://cdn2.thecatapi.com/images/5i2.jpg',
+      'https://cdn2.thecatapi.com/images/ebv.jpg',
+      'https://cdn2.thecatapi.com/images/bpc.jpg',
+      'https://cdn2.thecatapi.com/images/d65.jpg',
+      'https://cdn2.thecatapi.com/images/41g.jpg',
+      'https://cdn2.thecatapi.com/images/9cc.jpg',
+      'https://cdn2.thecatapi.com/images/c8f.jpg'
+    ];
+
+    const DEFAULT_CAT_BREEDS = [
+      { id: 'persian', name: 'Mèo Ba Tư', origin: 'Châu Á', desc: 'Khuôn mặt tròn bầu bĩnh, bộ lông dài dày mượt và tính cách điềm tĩnh, quấn chủ.', image: 'https://cdn2.thecatapi.com/images/0XYvRd7oD.jpg' },
+      { id: 'bsh', name: 'Mèo Anh lông ngắn', origin: 'Châu Âu', desc: 'Thân hình chắc khỏe, má phúng phính như gấu bông, nổi tiếng với sắc xám xanh.', image: 'https://cdn2.thecatapi.com/images/MTYabalWU.jpg' },
+      { id: 'bengal', name: 'Mèo Bengal', origin: 'Bắc Mỹ', desc: 'Bộ lông đốm vằn hoang dã đầy năng lượng, thông minh và thích leo trèo.', image: 'https://cdn2.thecatapi.com/images/ai6Jps4sx.jpg' },
+      { id: 'ragdoll', name: 'Mèo Ragdoll', origin: 'Bắc Mỹ', desc: 'Đôi mắt xanh biếc, bộ lông bán dài mềm mại và thường thả lỏng người khi được bế.', image: 'https://cdn2.thecatapi.com/images/5i2.jpg' },
+      { id: 'sphynx', name: 'Mèo Sphynx', origin: 'Châu Âu', desc: 'Giống mèo không lông đặc trưng, ấm áp, tình cảm và rất thích được chú ý.', image: 'https://cdn2.thecatapi.com/images/ebv.jpg' },
+      { id: 'scottish', name: 'Mèo Scottish Fold', origin: 'Châu Âu', desc: 'Đôi tai cụp độc đáo tạo nét ngây thơ, hiền lành và dễ thích nghi.', image: 'https://cdn2.thecatapi.com/images/bpc.jpg' },
+      { id: 'maine', name: 'Mèo Maine Coon', origin: 'Bắc Mỹ', desc: 'Một trong những giống mèo nhà lớn nhất thế giới, chòm tai lông và đuôi rậm.', image: 'https://cdn2.thecatapi.com/images/d65.jpg' },
+      { id: 'siamese', name: 'Mèo Xiêm', origin: 'Châu Á', desc: 'Thân hình thanh mảnh, mảng màu sẫm ở tai/mặt/đuôi và giọng kêu đặc trưng.', image: 'https://cdn2.thecatapi.com/images/41g.jpg' }
+    ];
+
+    const SAKURA_COLORS = ['#fbcfe8', '#fda4af', '#fff1f2', '#e9d5ff', '#fef08a'];
+
+    // ==================== QUẢN LÝ STATE & LOCALSTORAGE ====================
+    const STORAGE_KEYS = {
+      USERS: 'wcs_users_v1',
+      SESSION: 'wcs_session_v1',
+      CATS_PREFIX: 'wcs_cats_',
+      PREFS_PREFIX: 'wcs_prefs_'
+    };
+
+    let state = {
+      currentUser: null,
+      cats: [],
+      theme: 'dark',
+      sakuraEnabled: true,
+      sakuraDensity: 36,
+      activeNav: 'gallery'
+    };
+
+    function getUsers() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function saveUsers(users) {
+      localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colorClass = type === 'error' ? 'border-rose-400 text-rose-200' : 'border-pink-400 text-pink-100';
+      el.className = `glass-panel border ${colorClass} rounded-2xl px-4 py-3 text-xs font-semibold shadow-xl transition-all duration-300`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    // ==================== GIAO DIỆN (THEMES) ====================
+    function applyTheme(theme) {
+      state.theme = theme;
+      document.body.setAttribute('data-theme', theme);
+      const authSelect = document.getElementById('auth-theme-select');
+      if (authSelect) authSelect.value = theme;
+
+      document.querySelectorAll('.theme-choice-btn').forEach(btn => {
+        const isActive = btn.dataset.themeChoice === theme;
+        btn.style.borderColor = isActive ? 'var(--accent)' : 'var(--border-color)';
+        btn.style.background = isActive ? 'rgba(244, 114, 182, 0.2)' : 'transparent';
+      });
+
+      if (state.currentUser) {
+        saveUserPrefs();
+      }
+    }
+
+    function loadUserPrefs() {
+      if (!state.currentUser) return;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.PREFS_PREFIX + state.currentUser.username);
+        const prefs = raw ? JSON.parse(raw) : {};
+        state.theme = prefs.theme || state.currentUser.theme || 'dark';
+        state.sakuraEnabled = prefs.sakuraEnabled !== undefined ? prefs.sakuraEnabled : true;
+        state.sakuraDensity = prefs.sakuraDensity !== undefined ? prefs.sakuraDensity : 36;
+      } catch {
+        state.theme = 'dark';
+      }
+      applyTheme(state.theme);
+      syncSakuraControls();
+      renderGlobalSakura();
+    }
+
+    function saveUserPrefs() {
+      if (!state.currentUser) return;
+      localStorage.setItem(
+        STORAGE_KEYS.PREFS_PREFIX + state.currentUser.username,
+        JSON.stringify({
+          theme: state.theme,
+          sakuraEnabled: state.sakuraEnabled,
+          sakuraDensity: state.sakuraDensity
+        })
+      );
+    }
+
+    function loadUserCats() {
+      if (!state.currentUser) return;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.CATS_PREFIX + state.currentUser.username);
+        state.cats = raw ? JSON.parse(raw) : structuredClone(DEFAULT_CAT_BREEDS);
+      } catch {
+        state.cats = structuredClone(DEFAULT_CAT_BREEDS);
+      }
+      saveUserCats();
+    }
+
+    function saveUserCats() {
+      if (!state.currentUser) return;
+      localStorage.setItem(STORAGE_KEYS.CATS_PREFIX + state.currentUser.username, JSON.stringify(state.cats));
+    }
+
+    // ==================== HIỆU ỨNG HOA SAKURA ĐA MÀU SẮC ====================
+    function renderGlobalSakura() {
+      const layer = document.getElementById('sakura-global-layer');
+      layer.innerHTML = '';
+      if (!state.sakuraEnabled || state.sakuraDensity <= 0) return;
+
+      const count = Math.min(95, state.sakuraDensity);
+      for (let i = 0; i < count; i++) {
+        const petal = document.createElement('span');
+        petal.className = 'sakura-petal';
+        const size = 8 + Math.random() * 11;
+        petal.style.width = `${size}px`;
+        petal.style.height = `${size * 0.78}px`;
+        petal.style.left = `${Math.random() * 100}%`;
+        petal.style.background = SAKURA_COLORS[i % SAKURA_COLORS.length];
+        petal.style.animationDuration = `${7 + Math.random() * 9}s`;
+        petal.style.animationDelay = `-${Math.random() * 10}s`;
+        petal.style.setProperty('--sway', `${(Math.random() - 0.5) * 140}px`);
+        layer.appendChild(petal);
+      }
+    }
+
+    function renderMiniSakura(containerId, count = 18) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.innerHTML = '';
+      for (let i = 0; i < count; i++) {
+        const petal = document.createElement('span');
+        petal.className = 'mini-petal';
+        const size = 6 + Math.random() * 7;
+        petal.style.width = `${size}px`;
+        petal.style.height = `${size * 0.75}px`;
+        petal.style.left = `${Math.random() * 100}%`;
+        petal.style.background = SAKURA_COLORS[i % SAKURA_COLORS.length];
+        petal.style.setProperty('--dur', `${4.5 + Math.random() * 5.5}s`);
+        petal.style.setProperty('--delay', `-${Math.random() * 6}s`);
+        petal.style.setProperty('--drift', `${(Math.random() - 0.5) * 80}px`);
+        container.appendChild(petal);
+      }
+    }
+
+    function burstSakura() {
+      const layer = document.getElementById('sakura-global-layer');
+      for (let i = 0; i < 28; i++) {
+        const petal = document.createElement('span');
+        petal.className = 'sakura-petal';
+        const size = 10 + Math.random() * 12;
+        petal.style.width = `${size}px`;
+        petal.style.height = `${size * 0.78}px`;
+        petal.style.left = `${Math.random() * 100}%`;
+        petal.style.background = SAKURA_COLORS[Math.floor(Math.random() * SAKURA_COLORS.length)];
+        petal.style.animationDuration = `${3.2 + Math.random() * 3.2}s`;
+        petal.style.animationDelay = '0s';
+        petal.style.setProperty('--sway', `${(Math.random() - 0.5) * 180}px`);
+        layer.appendChild(petal);
+        setTimeout(() => petal.remove(), 6600);
+      }
+      showToast('Đã tung thêm cánh hoa Sakura đa màu sắc! 🌸');
+    }
+
+    function syncSakuraControls() {
+      const toggleBtn = document.getElementById('toggle-sakura-btn');
+      const range = document.getElementById('sakura-density-range');
+      const val = document.getElementById('sakura-density-val');
+      if (toggleBtn) toggleBtn.textContent = state.sakuraEnabled ? 'Đang bật' : 'Đã tắt';
+      if (range) range.value = state.sakuraDensity;
+      if (val) val.textContent = state.sakuraDensity;
+    }
+
+    // ==================== MÈO THẬT ĐI QUA LẠI (TRANG CHỦ & ĐĂNG NHẬP) ====================
+    function renderRoamingCats() {
+      const track = document.getElementById('roaming-cats-track');
+      const sampleCats = (state.cats && state.cats.length ? state.cats : DEFAULT_CAT_BREEDS).slice(0, 4);
+      track.innerHTML = '';
+
+      sampleCats.forEach((cat, idx) => {
+        const item = document.createElement('div');
+        item.className = `roaming-cat ${idx % 2 === 1 ? 'reverse' : ''}`;
+        item.style.setProperty('--walk-duration', `${22 + idx * 6}s`);
+        item.style.setProperty('--walk-delay', `-${idx * 5}s`);
+
+        const img = document.createElement('img');
+        img.className = 'roaming-cat-avatar';
+        img.src = cat.image || FALLBACK_REAL_CAT_PHOTOS[idx % FALLBACK_REAL_CAT_PHOTOS.length];
+        img.alt = cat.name;
+        img.onerror = () => {
+          img.src = FALLBACK_REAL_CAT_PHOTOS[idx % FALLBACK_REAL_CAT_PHOTOS.length];
+        };
+
+        const label = document.createElement('span');
+        label.className = 'roaming-cat-label';
+        label.textContent = cat.name;
+
+        item.appendChild(img);
+        item.appendChild(label);
+        track.appendChild(item);
+      });
+    }
+
+    // ==================== THECATAPI (ẢNH MÈO THẬT) ====================
+    async function fetchRealCatImages(limit = 1) {
+      try {
+        const res = await fetch(`https://api.thecatapi.com/v1/images/search?limit=${limit}`, {
+          cache: 'no-store'
+        });
+        if (!res.ok) throw new Error('API error');
+        const data = await res.json();
+        const urls = (Array.isArray(data) ? data : []).map(item => item.url).filter(Boolean);
+        if (!urls.length) throw new Error('Empty URLs');
+        return urls;
+      } catch {
+        const fallback = [];
+        for (let i = 0; i < limit; i++) {
+          fallback.push(FALLBACK_REAL_CAT_PHOTOS[Math.floor(Math.random() * FALLBACK_REAL_CAT_PHOTOS.length)]);
+        }
+        return fallback;
+      }
+    }
+
+    // ==================== RENDER THƯ VIỆN MÈO ====================
+    function renderCatsGrid() {
+      const grid = document.getElementById('cats-grid');
+      const keyword = (document.getElementById('search-cat-input')?.value || '').trim().toLowerCase();
+      const origin = document.getElementById('filter-origin-select')?.value || 'all';
+
+      const filtered = state.cats.filter(cat => {
+        const matchesText =
+          cat.name.toLowerCase().includes(keyword) ||
+          cat.desc.toLowerCase().includes(keyword) ||
+          cat.origin.toLowerCase().includes(keyword);
+        const matchesOrigin = origin === 'all' || cat.origin === origin;
+        return matchesText && matchesOrigin;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="col-span-full glass-panel rounded-3xl p-10 text-center">
+            <p class="text-sm font-semibold">Không tìm thấy giống mèo phù hợp.</p>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((cat, idx) => `
+        <article class="cat-card glass-panel rounded-3xl overflow-hidden flex flex-col">
+          <div class="cat-img-wrap">
+            <img src="${cat.image}" alt="${cat.name}" loading="lazy"
+              onerror="this.onerror=null;this.src='${FALLBACK_REAL_CAT_PHOTOS[idx % FALLBACK_REAL_CAT_PHOTOS.length]}';" />
+            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold backdrop-blur-md"
+              style="background: rgba(15, 23, 42, 0.72); color: #fff;">
+              ${cat.origin}
+            </span>
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+            <div>
+              <h3 class="text-lg font-bold">${cat.name}</h3>
+              <p class="text-xs mt-1.5 leading-relaxed" style="color: var(--text-muted);">${cat.desc}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="changeSingleCatPhoto('${cat.id}')"
+                class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold accent-btn cursor-pointer">
+                🔄 Đổi ảnh mèo
+              </button>
+              ${cat.origin === 'Tùy chỉnh' ? `
+                <button type="button" onclick="deleteCustomCat('${cat.id}')"
+                  class="py-2 px-3 rounded-xl text-xs font-semibold border hover:bg-rose-500/20 cursor-pointer"
+                  style="border-color: var(--border-color);">
+                  Xóa
+                </button>` : ''}
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    async function changeSingleCatPhoto(catId) {
+      const target = state.cats.find(c => c.id === catId);
+      if (!target) return;
+      showToast(`Đang tải ảnh thật mới cho ${target.name}...`);
+      const [newUrl] = await fetchRealCatImages(1);
+      target.image = newUrl;
+      saveUserCats();
+      renderCatsGrid();
+      renderRoamingCats();
+      showToast(`Đã đổi ảnh cho ${target.name}!`);
+    }
+
+    async function refreshAllCatPhotos() {
+      const btn = document.getElementById('refresh-all-cats-btn');
+      btn.disabled = true;
+      btn.textContent = '⏳ Đang tải ảnh...';
+      const urls = await fetchRealCatImages(Math.max(10, state.cats.length));
+      state.cats.forEach((cat, i) => {
+        cat.image = urls[i % urls.length];
+      });
+      saveUserCats();
+      renderCatsGrid();
+      renderRoamingCats();
+      btn.disabled = false;
+      btn.innerHTML = '<span>🔄</span> <span>Đổi toàn bộ ảnh</span>';
+      showToast('Đã làm mới toàn bộ ảnh mèo thật!');
+    }
+
+    function deleteCustomCat(catId) {
+      state.cats = state.cats.filter(c => c.id !== catId);
+      saveUserCats();
+      renderCatsGrid();
+      showToast('Đã xóa khung mèo tùy chỉnh.');
+    }
+
+    // ==================== ĐIỀU HƯỚNG & TÀI KHOẢN ====================
+    function switchNav(navKey) {
+      state.activeNav = navKey;
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === navKey;
+        btn.classList.toggle('accent-btn', active);
+        btn.classList.toggle('hover:bg-white/10', !active);
+      });
+
+      document.getElementById('view-gallery').classList.toggle('hidden', navKey !== 'gallery');
+      document.getElementById('view-create').classList.toggle('hidden', navKey !== 'create');
+      document.getElementById('view-effects').classList.toggle('hidden', navKey !== 'effects');
+
+      const titles = {
+        gallery: ['Thư viện mèo trên thế giới', 'Khám phá các giống mèo nổi tiếng, đổi ảnh từng thẻ hoặc làm mới toàn bộ thư viện.'],
+        create: ['Tạo thêm khung mèo', 'Thêm giống mèo hoặc ảnh mèo thật mới vào bộ sưu tập cá nhân.'],
+        effects: ['Sakura & Giao diện', 'Tùy chỉnh cánh hoa sakura đa màu sắc và giao diện lưu theo tài khoản.']
+      };
+      document.getElementById('page-title').textContent = titles[navKey][0];
+      document.getElementById('page-subtitle').textContent = titles[navKey][1];
+
+      closeMobileMenu();
+    }
+
+    function openMobileMenu() {
+      document.getElementById('sidebar-menu').classList.remove('-translate-x-full');
+      document.getElementById('menu-backdrop').classList.remove('hidden');
+    }
+
+    function closeMobileMenu() {
+      document.getElementById('sidebar-menu').classList.add('-translate-x-full');
+      document.getElementById('menu-backdrop').classList.add('hidden');
+    }
+
+    function enterApp(user) {
+      state.currentUser = user;
+      localStorage.setItem(STORAGE_KEYS.SESSION, user.username);
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      document.getElementById('user-display-name').textContent = user.fullname || user.username;
+      document.getElementById('user-handle').textContent = `@${user.username}`;
+
+      loadUserPrefs();
+      loadUserCats();
+      renderCatsGrid();
+      renderRoamingCats();
+      renderMiniSakura('menu-sakura-layer', 22);
+      switchNav('gallery');
+    }
+
+    function logout() {
+      state.currentUser = null;
+      localStorage.removeItem(STORAGE_KEYS.SESSION);
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('auth-screen').classList.remove('hidden');
+      renderMiniSakura('auth-sakura-layer', 20);
+      renderRoamingCats();
+      showToast('Đã đăng xuất tài khoản.');
+    }
+
+    // ==================== KHỞI TẠO SỰ KIỆN ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      renderMiniSakura('auth-sakura-layer', 20);
+      renderGlobalSakura();
+      renderRoamingCats();
+
+      // Tabs Đăng nhập / Đăng ký
+      const tabLogin = document.getElementById('tab-login');
+      const tabRegister = document.getElementById('tab-register');
+      const loginForm = document.getElementById('login-form');
+      const registerForm = document.getElementById('register-form');
+      const authError = document.getElementById('auth-error');
+
+      tabLogin.addEventListener('click', () => {
+        tabLogin.className = 'py-2 rounded-xl text-sm font-semibold transition accent-btn';
+        tabRegister.className = 'py-2 rounded-xl text-sm font-semibold transition';
+        tabRegister.style.color = 'var(--text-muted)';
+        loginForm.classList.remove('hidden');
+        registerForm.classList.add('hidden');
+        authError.classList.add('hidden');
+      });
+
+      tabRegister.addEventListener('click', () => {
+        tabRegister.className = 'py-2 rounded-xl text-sm font-semibold transition accent-btn';
+        tabLogin.className = 'py-2 rounded-xl text-sm font-semibold transition';
+        tabLogin.style.color = 'var(--text-muted)';
+        registerForm.classList.remove('hidden');
+        loginForm.classList.add('hidden');
+        authError.classList.add('hidden');
+      });
+
+      loginForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const username = document.getElementById('login-username').value.trim().toLowerCase();
+        const password = document.getElementById('login-password').value;
+        const users = getUsers();
+        const found = users.find(u => u.username === username && u.password === password);
+        if (!found) {
+          authError.textContent = 'Sai tên đăng nhập hoặc mật khẩu.';
+          authError.classList.remove('hidden');
+          return;
+        }
+        authError.classList.add('hidden');
+        showToast(`Chào mừng ${found.fullname} trở lại!`);
+        enterApp(found);
+      });
+
+      registerForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const fullname = document.getElementById('reg-fullname').value.trim();
+        const username = document.getElementById('reg-username').value.trim().toLowerCase();
+        const password = document.getElementById('reg-password').value;
+        const theme = document.getElementById('reg-theme').value;
+        const users = getUsers();
+        if (users.some(u => u.username === username)) {
+          authError.textContent = 'Tên đăng nhập đã tồn tại.';
+          authError.classList.remove('hidden');
+          return;
+        }
+        const newUser = { fullname, username, password, theme };
+        users.push(newUser);
+        saveUsers(users);
+        authError.classList.add('hidden');
+        showToast('Tạo tài khoản thành công! 🌸');
+        enterApp(newUser);
+      });
+
+      document.getElementById('auth-theme-select').addEventListener('change', e => applyTheme(e.target.value));
+
+      // Menu & Giao diện
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchNav(btn.dataset.nav)));
+      document.querySelectorAll('.theme-choice-btn').forEach(btn => btn.addEventListener('click', () => applyTheme(btn.dataset.themeChoice)));
+      document.getElementById('open-menu-btn').addEventListener('click', openMobileMenu);
+      document.getElementById('close-menu-btn').addEventListener('click', closeMobileMenu);
+      document.getElementById('menu-backdrop').addEventListener('click', closeMobileMenu);
+      document.getElementById('logout-btn').addEventListener('click', logout);
+
+      // Sakura controls
+      document.getElementById('toggle-sakura-btn').addEventListener('click', () => {
+        state.sakuraEnabled = !state.sakuraEnabled;
+        syncSakuraControls();
+        saveUserPrefs();
+        renderGlobalSakura();
+      });
+
+      document.getElementById('sakura-density-range').addEventListener('input', e => {
+        state.sakuraDensity = Number(e.target.value);
+        state.sakuraEnabled = state.sakuraDensity > 0;
+        syncSakuraControls();
+        saveUserPrefs();
+        renderGlobalSakura();
+      });
+
+      document.getElementById('burst-sakura-btn').addEventListener('click', burstSakura);
+
+      // Thư viện mèo
+      document.getElementById('refresh-all-cats-btn').addEventListener('click', refreshAllCatPhotos);
+      document.getElementById('quick-create-btn').addEventListener('click', () => switchNav('create'));
+      document.getElementById('search-cat-input').addEventListener('input', renderCatsGrid);
+      document.getElementById('filter-origin-select').addEventListener('change', renderCatsGrid);
+
+      // Tạo khung mèo mới
+      document.getElementById('fetch-random-for-form-btn').addEventListener('click', async () => {
+        const [url] = await fetchRealCatImages(1);
+        document.getElementById('new-cat-url').value = url;
+        showToast('Đã lấy ảnh mèo thật ngẫu nhiên!');
+      });
+
+      document.getElementById('create-cat-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        const name = document.getElementById('new-cat-name').value.trim();
+        const origin = document.getElementById('new-cat-origin').value;
+        const desc = document.getElementById('new-cat-desc').value.trim();
+        let image = document.getElementById('new-cat-url').value.trim();
+        if (!image) {
+          const [url] = await fetchRealCatImages(1);
+          image = url;
+        }
+        state.cats.unshift({
+          id: 'custom-' + Date.now(),
+          name,
+          origin,
+          desc,
+          image
+        });
+        saveUserCats();
+        e.target.reset();
+        renderCatsGrid();
+        renderRoamingCats();
+        switchNav('gallery');
+        showToast(`Đã thêm khung mèo "${name}"!`);
+      });
+
+      // Tự động khôi phục phiên đăng nhập
+      const savedSession = localStorage.getItem(STORAGE_KEYS.SESSION);
+      if (savedSession) {
+        const user = getUsers().find(u => u.username === savedSession);
+        if (user) enterApp(user);
+      }
+    });
+  </script>
+</body>
+</html>
